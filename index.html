@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SastaDeals by savant.xzz - Automatic Price Finder</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 720px; margin: auto; background: white; padding: 25px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .brand-tag { background: #2c3e50; color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 8px; letter-spacing: 0.5px; }
+        h1 { color: #1e293b; margin: 5px 0; font-size: 26px; }
+        p { color: #64748b; font-size: 14px; margin-top: 4px; }
+        .search-box { display: flex; gap: 10px; margin: 20px 0; }
+        input { flex: 1; padding: 12px 15px; font-size: 16px; border: 2px solid #e2e8f0; border-radius: 8px; outline: none; transition: 0.2s; }
+        input:focus { border-color: #27ae60; }
+        button { padding: 12px 22px; font-size: 16px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background: #219150; }
+        .card { display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; padding: 15px; margin-top: 12px; border-radius: 10px; text-align: left; gap: 15px; animation: fadeIn 0.25s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .best-deal { border: 2px solid #27ae60; background: #eafaf1; }
+        .badge { background: #27ae60; color: white; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+        .price { font-size: 20px; font-weight: bold; color: #1e293b; margin-bottom: 6px; }
+        .buy-btn { background: #2980b9; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; display: inline-block; font-weight: 500; }
+        .buy-btn:hover { background: #21618c; }
+        .footer { margin-top: 25px; font-size: 13px; color: #64748b; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-tag">⚡ Powered by <b>savant.xzz</b></div>
+    <h1>🛒 SastaDeals Finder</h1>
+    <p>Product ka naam likhein — Sabse kam price automatically detect hoga!</p>
+    
+    <div class="search-box">
+        <input type="text" id="productInput" placeholder="Jaise: iPhone 15, Nike shoes, boAt Airdopes..." onkeypress="if(event.key==='Enter') findBestPrice()">
+        <button onclick="findBestPrice()">Check Price</button>
+    </div>
+
+    <div id="status"></div>
+    <div id="results"></div>
+
+    <div class="footer">
+        Developed with ❤️ by <strong>savant.xzz</strong>
+    </div>
+</div>
+
+<script>
+    const API_KEY = "1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833";
+    const API_HOST = "real-time-product-search" + ".p.rapidapi.com";
+    const searchCache = {};
+
+    async function findBestPrice() {
+        const query = document.getElementById("productInput").value.trim().toLowerCase();
+        const statusDiv = document.getElementById("status");
+        const resultsDiv = document.getElementById("results");
+
+        if (!query) {
+            alert("Pehle kisi product ka naam likhein!");
+            return;
+        }
+
+        if (searchCache[query]) {
+            renderDeals(searchCache[query], statusDiv, resultsDiv);
+            return;
+        }
+
+        statusDiv.innerHTML = "⚡ Fast search chal raha hai...";
+        resultsDiv.innerHTML = "";
+
+        const url = `https://${API_HOST}/search?q=${encodeURIComponent(query)}&country=in&language=en&limit=10`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'x-rapidapi-key': API_KEY,
+                    'x-rapidapi-host': API_HOST
+                }
+            });
+
+            const json = await response.json();
+
+            if (!response.ok) {
+                statusDiv.innerHTML = `⚠️ API Error (${response.status}): ${json.message || "Subscription check karein"}`;
+                return;
+            }
+
+            const products = json.data?.products || json.data || [];
+
+            if (products.length === 0) {
+                statusDiv.innerHTML = "❌ Koi product nahi mila. Kuch aur search karein.";
+                return;
+            }
+
+            let validDeals = products.map(item => {
+                let offerObj = Array.isArray(item.offers) ? item.offers[0] : (item.offer || {});
+                let rawPrice = String(
+                    item.price || 
+                    offerObj.price || 
+                    item.product_price || 
+                    (Array.isArray(item.typical_price_range) ? item.typical_price_range[0] : "") || 
+                    "0"
+                );
+                let numPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
+                
+                return {
+                    title: item.product_title || item.title || "Product",
+                    store: offerObj.store_name || item.store_name || item.source || "Online Store",
+                    priceText: rawPrice.includes("₹") || rawPrice.includes("$") ? rawPrice : `₹${numPrice}`,
+                    numPrice: numPrice,
+                    link: offerObj.offer_page_url || item.offer_page_url || item.product_page_url || item.url || "#"
+                };
+            }).filter(item => item.numPrice > 0);
+
+            if (validDeals.length === 0) {
+                statusDiv.innerHTML = "⚠️ Price data nahi mila. Dusra product try karein.";
+                return;
+            }
+
+            validDeals.sort((a, b) => a.numPrice - b.numPrice);
+            searchCache[query] = validDeals;
+            renderDeals(validDeals, statusDiv, resultsDiv);
+
+        } catch (error) {
+            statusDiv.innerHTML = `⚠️ Error: ${error.message}`;
+        }
+    }
+
+    function renderDeals(validDeals, statusDiv, resultsDiv) {
+        statusDiv.innerHTML = `✅ <b>${validDeals[0].store}</b> par sabse kam price mila!`;
+        let html = "";
+        validDeals.slice(0, 8).forEach((deal, index) => {
+            const isLowest = index === 0;
+            html += `
+                <div class="card ${isLowest ? 'best-deal' : ''}">
+                    <div>
+                        ${isLowest ? '<span class="badge">🔥 SABSE SASTA (LOWEST)</span><br>' : ''}
+                        <strong>${deal.store}</strong>
+                        <div style="font-size:13px; color:#555; margin-top:4px;">${deal.title.substring(0, 65)}...</div>
+                    </div>
+                    <div style="text-align:right; min-width:115px;">
+                        <div class="price">${deal.priceText}</div>
+                        <a href="${deal.link}" target="_blank" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            `;
+        });
+        resultsDiv.innerHTML = html;
+    }
+
+    // Sirf jab website close ya tab band karenge tabhi trigger hoga
+    window.addEventListener("beforeunload", function (e) {
+        document.title = "🙏 Thank You for visiting savant.xzz!";
+        e.preventDefault();
+        e.returnValue = "Thank you for visiting savant.xzz!";
+    });
+</script>
+
+</body>
+</html>
