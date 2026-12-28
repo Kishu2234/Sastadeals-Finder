@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <!-- DEAL 2: Direct Amazon Search with Auto Affiliate Tag -->
+    <!-- DEAL 2 -->
     <div class="card">
       <div>
         <span class="hot-badge">BEST SELLER</span>
@@ -91,7 +91,7 @@
       </div>
     </div>
 
-    <!-- DEAL 3: Direct Amazon Search with Auto Affiliate Tag -->
+    <!-- DEAL 3 -->
     <div class="card">
       <div>
         <span class="hot-badge">TRENDING</span>
@@ -115,6 +115,7 @@
 
   <script>
     const API_KEY = '1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833';
+    const API_HOST = ['real-time-product-search', 'p', 'rapidapi', 'com'].join('.');
     const AMAZON_TAG = 'savantxzz-21';
 
     function attachAffiliateTag(url) {
@@ -145,21 +146,35 @@
       resultsDiv.innerHTML = '';
 
       try {
-        const res = await fetch(`https://rapidapi.com{encodeURIComponent(q)}&country=in&language=en`, {
+        const endpoint = 'https://' + API_HOST + '/search?q=' + encodeURIComponent(q) + '&country=in&language=en';
+        const res = await fetch(endpoint, {
           method: 'GET',
           headers: {
             'X-RapidAPI-Key': API_KEY,
-            'X-RapidAPI-Host': 'rapidapi.com'
+            'X-RapidAPI-Host': API_HOST
           }
         });
 
+        if (!res.ok) {
+          throw new Error('API Status ' + res.status);
+        }
+
         const json = await res.json();
-        const products = json.data || [];
+        
+        // Smart array extraction: chahe json.data array ho ya json.data.products array ho
+        let products = [];
+        if (Array.isArray(json.data)) {
+          products = json.data;
+        } else if (json.data && Array.isArray(json.data.products)) {
+          products = json.data.products;
+        } else if (Array.isArray(json.products)) {
+          products = json.products;
+        }
 
         const validProducts = products
-          .filter(p => p.offer && p.offer.price)
+          .filter(p => p && p.offer && p.offer.price)
           .map(p => {
-            const numPrice = parseFloat(p.offer.price.replace(/[^0-9.]/g, ''));
+            const numPrice = parseFloat(String(p.offer.price).replace(/[^0-9.]/g, ''));
             return { ...p, numPrice };
           })
           .filter(p => !isNaN(p.numPrice))
@@ -186,8 +201,12 @@
 
       validProducts.forEach((item, index) => {
         const isLowest = index === 0;
-        const finalUrl = attachAffiliateTag(item.offer.offer_page_url);
-        const shareText = encodeURIComponent(`Lowest price found on savant.xzz: ${item.product_title} at ${item.offer.price}! Check here: ${window.location.href}`);
+        let rawUrl = item.offer.offer_page_url || item.product_page_url || '#';
+        if (rawUrl.startsWith('/')) {
+          rawUrl = 'https://google.com' + rawUrl;
+        }
+        const finalUrl = attachAffiliateTag(rawUrl);
+        const shareText = encodeURIComponent('Lowest price found on savant.xzz: ' + item.product_title + ' at ' + item.offer.price + '! Check here: ' + window.location.href);
         
         const card = document.createElement('div');
         card.className = `card ${isLowest ? 'best-deal' : ''}`;
