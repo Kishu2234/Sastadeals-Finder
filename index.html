@@ -1,161 +1,195 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SastaDeals by savant.xzz - Automatic Price Finder</title>
-    <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; text-align: center; }
-        .container { max-width: 720px; margin: auto; background: white; padding: 25px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-        .brand-tag { background: #2c3e50; color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 8px; letter-spacing: 0.5px; }
-        h1 { color: #1e293b; margin: 5px 0; font-size: 26px; }
-        p { color: #64748b; font-size: 14px; margin-top: 4px; }
-        .search-box { display: flex; gap: 10px; margin: 20px 0; }
-        input { flex: 1; padding: 12px 15px; font-size: 16px; border: 2px solid #e2e8f0; border-radius: 8px; outline: none; transition: 0.2s; }
-        input:focus { border-color: #27ae60; }
-        button { padding: 12px 22px; font-size: 16px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        button:hover { background: #219150; }
-        .card { display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; padding: 15px; margin-top: 12px; border-radius: 10px; text-align: left; gap: 15px; animation: fadeIn 0.25s ease-in; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .best-deal { border: 2px solid #27ae60; background: #eafaf1; }
-        .badge { background: #27ae60; color: white; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
-        .price { font-size: 20px; font-weight: bold; color: #1e293b; margin-bottom: 6px; }
-        .buy-btn { background: #2980b9; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 14px; display: inline-block; font-weight: 500; }
-        .buy-btn:hover { background: #21618c; }
-        .footer { margin-top: 25px; font-size: 13px; color: #64748b; border-top: 1px solid #eee; padding-top: 15px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>savant.xzz - Lowest Price Finder</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; text-align: center; }
+    header { margin-bottom: 20px; }
+    h1 { color: #38bdf8; margin-bottom: 5px; }
+    p.subtitle { color: #94a3b8; font-size: 14px; margin-top: 0; }
+    
+    .search-box { max-width: 550px; margin: 20px auto; display: flex; gap: 10px; }
+    input { flex: 1; padding: 14px; font-size: 16px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: white; outline: none; }
+    button { padding: 14px 22px; font-size: 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+
+    .section-title { max-width: 750px; margin: 30px auto 15px; text-align: left; font-size: 18px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+    
+    .results, .deals-grid { max-width: 750px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #334155; text-align: left; gap: 15px; }
+    .best-deal { border: 2px solid #22c55e; background: #052e16; }
+    .badge { background: #22c55e; color: #052e16; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-bottom: 6px; }
+    
+    .card h3 { margin: 0 0 6px 0; font-size: 16px; color: #f1f5f9; }
+    .card p { margin: 0; font-size: 13px; color: #94a3b8; }
+    .price-box { text-align: right; min-width: 110px; }
+    .price { font-size: 20px; font-weight: bold; color: #4ade80; margin-bottom: 8px; }
+    .buy-btn { background: #f59e0b; color: #000; padding: 9px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block; }
+    .buy-btn:hover { background: #d97706; }
+
+    #thankyou-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; color: #38bdf8; justify-content: center; align-items: center; font-size: 28px; font-weight: bold; z-index: 9999; }
+    footer { margin-top: 40px; font-size: 12px; color: #64748b; }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="brand-tag">⚡ Powered by <b>savant.xzz</b></div>
-    <h1>🛒 SastaDeals Finder</h1>
-    <p>Product ka naam likhein — Sabse kam price automatically detect hoga!</p>
+  <div id="thankyou-screen">Thank You for visiting savant.xzz!</div>
+
+  <header>
+    <h1>savant.xzz</h1>
+    <p class="subtitle">Automatically finds the lowest price across shopping apps</p>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="query" placeholder="Product search karein (e.g. boAt Airdopes, Shoes)..." onkeypress="if(event.key==='Enter') searchProduct()">
+    <button onclick="searchProduct()">Compare</button>
+  </div>
+
+  <div id="status" style="color: #fbbf24; margin: 10px 0;"></div>
+  <div class="results" id="results"></div>
+
+  <!-- EARNKARO MANUAL DEALS SECTION (Yahan apne EarnKaro links lagayein) -->
+  <div class="section-title">🔥 Today's Lowest Price Deals</div>
+  <div class="deals-grid">
     
-    <div class="search-box">
-        <input type="text" id="productInput" placeholder="Jaise: iPhone 15, Nike shoes, boAt Airdopes..." onkeypress="if(event.key==='Enter') findBestPrice()">
-        <button onclick="findBestPrice()">Check Price</button>
+    <div class="card best-deal">
+      <div>
+        <span class="badge">TOP DEAL</span>
+        <h3>boAt Airdopes Bluetooth Earbuds</h3>
+        <p>Store: <strong>Flipkart / Myntra</strong></p>
+      </div>
+      <div class="price-box">
+        <div class="price">₹899</div>
+        <!-- YAHAN APNA EARNKARO LINK PASTE KAREIN -->
+        <a class="buy-btn" href="https://ekaro.in" target="_blank" rel="nofollow">Buy Now</a>
+      </div>
     </div>
 
-    <div id="status"></div>
-    <div id="results"></div>
-
-    <div class="footer">
-        Developed with ❤️ by <strong>savant.xzz</strong>
+    <div class="card">
+      <div>
+        <span class="badge">BEST SELLER</span>
+        <h3>Men's Running Sports Shoes</h3>
+        <p>Store: <strong>Ajio / Myntra</strong></p>
+      </div>
+      <div class="price-box">
+        <div class="price">₹649</div>
+        <!-- YAHAN APNA EARNKARO LINK PASTE KAREIN -->
+        <a class="buy-btn" href="https://ekaro.in" target="_blank" rel="nofollow">Buy Now</a>
+      </div>
     </div>
-</div>
 
-<script>
-    const API_KEY = "1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833";
-    const API_HOST = "real-time-product-search" + ".p.rapidapi.com";
-    const searchCache = {};
+  </div>
 
-    async function findBestPrice() {
-        const query = document.getElementById("productInput").value.trim().toLowerCase();
-        const statusDiv = document.getElementById("status");
-        const resultsDiv = document.getElementById("results");
+  <footer>
+    Created by savant.xzz | Prices are automatically compared in real-time.
+  </footer>
 
-        if (!query) {
-            alert("Pehle kisi product ka naam likhein!");
-            return;
+  <script>
+    // 1. APNI RAPIDAPI KEY YAHAN DALEIN
+    const API_KEY = '1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833';
+    async function searchProduct() {
+      const q = document.getElementById('query').value.trim();
+      if (!q) return;
+
+      const status = document.getElementById('status');
+      const resultsDiv = document.getElementById('results');
+      
+      // Cache check (fast loading aur API limit bachane ke liye)
+      const cached = sessionStorage.getItem('search_' + q.toLowerCase());
+      if (cached) {
+        renderProducts(JSON.parse(cached));
+        return;
+      }
+
+      status.innerText = 'Sabhi shopping apps par sabse kam price dhund rahe hain...';
+      resultsDiv.innerHTML = '';
+
+      try {
+        const res = await fetch(`https://rapidapi.com{encodeURIComponent(q)}&country=in&language=en`, {
+  method: 'GET',
+  headers: {
+    'X-RapidAPI-Key': API_KEY,
+    'X-RapidAPI-Host': 'rapidapi.com'
+  }
+});
+        const json = await res.json();
+        const products = json.data || [];
+
+        const validProducts = products
+          .filter(p => p.offer && p.offer.price)
+          .map(p => {
+            const numPrice = parseFloat(p.offer.price.replace(/[^0-9.]/g, ''));
+            return { ...p, numPrice };
+          })
+          .filter(p => !isNaN(p.numPrice))
+          .sort((a, b) => a.numPrice - b.numPrice);
+
+        status.innerText = '';
+
+        if (validProducts.length === 0) {
+          status.innerText = 'Koi product nahi mila. Kuch aur search karein.';
+          return;
         }
 
-        if (searchCache[query]) {
-            renderDeals(searchCache[query], statusDiv, resultsDiv);
-            return;
-        }
+        sessionStorage.setItem('search_' + q.toLowerCase(), JSON.stringify(validProducts));
+        renderProducts(validProducts);
 
-        statusDiv.innerHTML = "⚡ Fast search chal raha hai...";
-        resultsDiv.innerHTML = "";
-
-        const url = `https://${API_HOST}/search?q=${encodeURIComponent(query)}&country=in&language=en&limit=10`;
-
-        try {
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'x-rapidapi-key': API_KEY,
-                    'x-rapidapi-host': API_HOST
-                }
-            });
-
-            const json = await response.json();
-
-            if (!response.ok) {
-                statusDiv.innerHTML = `⚠️ API Error (${response.status}): ${json.message || "Subscription check karein"}`;
-                return;
-            }
-
-            const products = json.data?.products || json.data || [];
-
-            if (products.length === 0) {
-                statusDiv.innerHTML = "❌ Koi product nahi mila. Kuch aur search karein.";
-                return;
-            }
-
-            let validDeals = products.map(item => {
-                let offerObj = Array.isArray(item.offers) ? item.offers[0] : (item.offer || {});
-                let rawPrice = String(
-                    item.price || 
-                    offerObj.price || 
-                    item.product_price || 
-                    (Array.isArray(item.typical_price_range) ? item.typical_price_range[0] : "") || 
-                    "0"
-                );
-                let numPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
-                
-                return {
-                    title: item.product_title || item.title || "Product",
-                    store: offerObj.store_name || item.store_name || item.source || "Online Store",
-                    priceText: rawPrice.includes("₹") || rawPrice.includes("$") ? rawPrice : `₹${numPrice}`,
-                    numPrice: numPrice,
-                    link: offerObj.offer_page_url || item.offer_page_url || item.product_page_url || item.url || "#"
-                };
-            }).filter(item => item.numPrice > 0);
-
-            if (validDeals.length === 0) {
-                statusDiv.innerHTML = "⚠️ Price data nahi mila. Dusra product try karein.";
-                return;
-            }
-
-            validDeals.sort((a, b) => a.numPrice - b.numPrice);
-            searchCache[query] = validDeals;
-            renderDeals(validDeals, statusDiv, resultsDiv);
-
-        } catch (error) {
-            statusDiv.innerHTML = `⚠️ Error: ${error.message}`;
-        }
+      } catch (err) {
+        status.innerText = 'Error aaya hai. Apni API key check karein.';
+      }
     }
 
-    function renderDeals(validDeals, statusDiv, resultsDiv) {
-        statusDiv.innerHTML = `✅ <b>${validDeals[0].store}</b> par sabse kam price mila!`;
-        let html = "";
-        validDeals.slice(0, 8).forEach((deal, index) => {
-            const isLowest = index === 0;
-            html += `
-                <div class="card ${isLowest ? 'best-deal' : ''}">
-                    <div>
-                        ${isLowest ? '<span class="badge">🔥 SABSE SASTA (LOWEST)</span><br>' : ''}
-                        <strong>${deal.store}</strong>
-                        <div style="font-size:13px; color:#555; margin-top:4px;">${deal.title.substring(0, 65)}...</div>
-                    </div>
-                    <div style="text-align:right; min-width:115px;">
-                        <div class="price">${deal.priceText}</div>
-                        <a href="${deal.link}" target="_blank" class="buy-btn">Buy Now</a>
-                    </div>
-                </div>
-            `;
-        });
-        resultsDiv.innerHTML = html;
+    function renderProducts(validProducts) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      validProducts.forEach((item, index) => {
+        const isLowest = index === 0;
+        const card = document.createElement('div');
+        card.className = `card ${isLowest ? 'best-deal' : ''}`;
+        card.innerHTML = `
+          <div>
+            ${isLowest ? '<span class="badge">SABSE KAM PRICE</span>' : ''}
+            <h3>${item.product_title}</h3>
+            <p>Store: <strong>${item.offer.store_name || 'Online Store'}</strong></p>
+          </div>
+          <div class="price-box">
+            <div class="price">${item.offer.price}</div>
+            <a class="buy-btn" href="${item.offer.offer_page_url}" target="_blank" rel="nofollow">Buy Now</a>
+          </div>
+        `;
+        resultsDiv.appendChild(card);
+      });
+
+      // Naye links aane par Cuelinks ko dobara trigger karna
+      if (window.cuelinks) {
+        window.cuelinks.init();
+      }
     }
 
-    // Sirf jab website close ya tab band karenge tabhi trigger hoga
-    window.addEventListener("beforeunload", function (e) {
-        document.title = "🙏 Thank You for visiting savant.xzz!";
-        e.preventDefault();
-        e.returnValue = "Thank you for visiting savant.xzz!";
+    // Website close/hide karte waqt Thank You dikhana
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === 'hidden') {
+        document.getElementById('thankyou-screen').style.display = 'flex';
+      } else {
+        document.getElementById('thankyou-screen').style.display = 'none';
+      }
     });
-</script>
+  </script>
+
+  <!-- 2. CUELINKS AUTO-AFFILIATE SCRIPT (Search results se kamane ke liye) -->
+  <script type="text/javascript">
+    var cId = 'YOUR_CUELINKS_CHANNEL_ID'; // Yahan apna Cuelinks ID dalein
+    (function(d, t) {
+      var s = document.createElement('script');
+      s.type = 'text/javascript';
+      s.async = true;
+      s.src = (document.location.protocol == 'https:' ? 'https://cuelinks.com' : 'http://cuelinks.com')  + 'cuelinks.js';
+      document.getElementsByTagName('body')[0].appendChild(s);
+    }());
+  </script>
 
 </body>
 </html>
