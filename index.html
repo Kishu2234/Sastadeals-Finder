@@ -70,7 +70,7 @@
         <div class="price">₹2,399</div>
         <div class="btn-group">
           <a class="share-btn" href="https://whatsapp.com!" target="_blank">Share</a>
-          <a class="buy-btn" href="https://link.amazon/B04LGYwcs" target="_blank" rel="nofollow">Buy Now</a>
+          <a class="buy-btn" href="https://link.amazon" target="_blank" rel="nofollow">Buy Now</a>
         </div>
       </div>
     </div>
@@ -117,7 +117,6 @@
     const API_KEY = '1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833';
     const AMAZON_TAG = 'savantxzz-21';
 
-    // Har Amazon link mein automatically aapka affiliate tag lagane wala function
     function attachAffiliateTag(url) {
       try {
         if (url && url.includes('amazon.in')) {
@@ -177,7 +176,7 @@
         renderProducts(validProducts);
 
       } catch (err) {
-        status.innerText = 'Error aaya hai. Thodi der baad try karein.';
+        status.innerText = 'Error aaya hai: ' + err.message;
       }
     }
 
