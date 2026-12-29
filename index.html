@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>savant.xzz - Automatic Lowest Price Finder</title>
+  <title>Sasta Deals - Automatic Lowest Price Finder</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; text-align: center; }
     header { margin: 10px 0 20px; }
@@ -37,13 +37,22 @@
     #thankyou-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; color: #38bdf8; justify-content: center; align-items: center; font-size: 26px; font-weight: bold; z-index: 9999; padding: 20px; box-sizing: border-box; }
     footer { margin-top: 40px; padding-top: 15px; border-top: 1px solid #1e293b; font-size: 12px; color: #64748b; }
   </style>
+
+  <!-- Microsoft Clarity Live Views Tracker -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://clarity.ms"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "100qgyhf7n");
+  </script>
 </head>
 <body>
 
-  <div id="thankyou-screen">Thank You for visiting savant.xzz! Come back soon for lowest prices.</div>
+  <div id="thankyou-screen">Thank You for visiting Sasta Deals! Come back soon for lowest prices.</div>
 
   <header>
-    <h1>savant.xzz</h1>
+    <h1>Sasta Deals</h1>
     <p class="subtitle">Automatically detects the lowest price across online shopping apps</p>
   </header>
 
@@ -57,76 +66,129 @@
 
   <!-- TODAY'S TRENDING DEALS -->
   <div class="section-title">🔥 Today's Viral Lowest Price Deals</div>
-  <div class="deals-grid">
-    
-    <!-- DEAL 1: Aapka Amazon Affiliate Link -->
-    <div class="card best-deal">
-      <div>
-        <span class="badge">AMAZON'S CHOICE</span>
-        <h3>realme Buds T310 True Wireless Earbuds (46dB ANC, Vibrant Black)</h3>
-        <p>Best Price on: <strong>Amazon India</strong></p>
-      </div>
-      <div class="price-box">
-        <div class="price">₹2,399</div>
-        <div class="btn-group">
-          <a class="share-btn" href="https://whatsapp.com!" target="_blank">Share</a>
-          <a class="buy-btn" href="https://link.amazon" target="_blank" rel="nofollow">Buy Now</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- DEAL 2 -->
-    <div class="card">
-      <div>
-        <span class="hot-badge">BEST SELLER</span>
-        <h3>boAt Airdopes 141 / 161 Wireless Earbuds (42H Playtime)</h3>
-        <p>Check Lowest Price on: <strong>Amazon India</strong></p>
-      </div>
-      <div class="price-box">
-        <div class="price">₹899</div>
-        <div class="btn-group">
-          <a class="share-btn" href="https://whatsapp.com!" target="_blank">Share</a>
-          <a class="buy-btn" href="https://amazon.in" target="_blank" rel="nofollow">Buy Now</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- DEAL 3 -->
-    <div class="card">
-      <div>
-        <span class="hot-badge">TRENDING</span>
-        <h3>Noise / Fire-Boltt Bluetooth Calling Smartwatch</h3>
-        <p>Check Lowest Price on: <strong>Amazon India</strong></p>
-      </div>
-      <div class="price-box">
-        <div class="price">₹1,199</div>
-        <div class="btn-group">
-          <a class="share-btn" href="https://whatsapp.com!" target="_blank">Share</a>
-          <a class="buy-btn" href="https://amazon.in" target="_blank" rel="nofollow">Buy Now</a>
-        </div>
-      </div>
-    </div>
-
-  </div>
+  <div class="deals-grid" id="trending-deals"></div>
 
   <footer>
-    Created by savant.xzz | As an Amazon Associate I earn from qualifying purchases.
+    Sasta Deals | As an Amazon Associate we earn from qualifying purchases.
   </footer>
 
   <script>
     const API_KEY = '1e3d711a76msh06d07b98739122ap1a484djsnd223a1866833';
     const API_HOST = ['real-time-product-search', 'p', 'rapidapi', 'com'].join('.');
+    const AMAZON_DOMAIN = ['www', 'amazon', 'in'].join('.');
+    const FLIPKART_DOMAIN = ['www', 'flipkart', 'com'].join('.');
+    const WA_DOMAIN = ['api', 'whatsapp', 'com'].join('.');
     const AMAZON_TAG = 'savantxzz-21';
 
-    function attachAffiliateTag(url) {
+    function buildAmazonSearchUrl(keyword, sortLowToHigh = false) {
+      let url = 'https://' + AMAZON_DOMAIN + '/s?k=' + encodeURIComponent(keyword) + '&tag=' + AMAZON_TAG;
+      if (sortLowToHigh) url += '&s=price-asc-rank';
+      return url;
+    }
+
+    function buildFlipkartSearchUrl(keyword) {
+      return 'https://' + FLIPKART_DOMAIN + '/search?q=' + encodeURIComponent(keyword) + '&sort=price_asc';
+    }
+
+    function buildWhatsAppUrl(text) {
+      return 'https://' + WA_DOMAIN + '/send?text=' + encodeURIComponent(text);
+    }
+
+    function attachAffiliateTag(url, fallbackQuery) {
       try {
-        if (url && url.includes('amazon.in')) {
+        if (!url || url === '#' || !url.startsWith('http')) {
+          return buildAmazonSearchUrl(fallbackQuery, true);
+        }
+        if (url.includes('amazon.in')) {
           const u = new URL(url);
           u.searchParams.set('tag', AMAZON_TAG);
           return u.toString();
         }
-      } catch (e) {}
+      } catch (e) {
+        return buildAmazonSearchUrl(fallbackQuery, true);
+      }
       return url;
+    }
+
+    function loadTrendingDeals() {
+      const deals = [
+        {
+          badge: "AMAZON'S CHOICE",
+          badgeClass: "badge",
+          isBest: true,
+          title: "realme Buds T310 True Wireless Earbuds (46dB ANC, Vibrant Black)",
+          store: "Amazon India",
+          price: "₹2,399",
+          buyUrl: buildAmazonSearchUrl("realme Buds T310 True Wireless Earbuds", false)
+        },
+        {
+          badge: "BEST SELLER",
+          badgeClass: "hot-badge",
+          isBest: false,
+          title: "boAt Airdopes 141 / 161 Wireless Earbuds (42H Playtime)",
+          store: "Amazon India",
+          price: "₹899",
+          buyUrl: buildAmazonSearchUrl("boAt Airdopes 141", false)
+        },
+        {
+          badge: "TRENDING",
+          badgeClass: "hot-badge",
+          isBest: false,
+          title: "Noise / Fire-Boltt Bluetooth Calling Smartwatch",
+          store: "Amazon India",
+          price: "₹1,199",
+          buyUrl: buildAmazonSearchUrl("Bluetooth Calling Smartwatch", false)
+        }
+      ];
+
+      const grid = document.getElementById('trending-deals');
+      grid.innerHTML = '';
+
+      deals.forEach(d => {
+        const waLink = buildWhatsAppUrl(`Check ${d.title} at ${d.price} on Sasta Deals! ${window.location.href}`);
+        const card = document.createElement('div');
+        card.className = `card ${d.isBest ? 'best-deal' : ''}`;
+        card.innerHTML = `
+          <div>
+            <span class="${d.badgeClass}">${d.badge}</span>
+            <h3>${d.title}</h3>
+            <p>Best Price on: <strong>${d.store}</strong></p>
+          </div>
+          <div class="price-box">
+            <div class="price">${d.price}</div>
+            <div class="btn-group">
+              <a class="share-btn" href="${waLink}" target="_blank" rel="noopener">Share</a>
+              <a class="buy-btn" href="${d.buyUrl}" target="_blank" rel="nofollow noopener">Buy Now</a>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function extractPrice(p) {
+      if (p.offer && p.offer.price) return String(p.offer.price);
+      if (p.product_price) return String(p.product_price);
+      if (p.price) return String(p.price);
+      if (Array.isArray(p.typical_price_range) && p.typical_price_range.length > 0) {
+        return String(p.typical_price_range[0]);
+      }
+      return null;
+    }
+
+    function extractStore(p) {
+      if (p.offer && p.offer.store_name) return p.offer.store_name;
+      if (p.store_name) return p.store_name;
+      if (p.seller) return p.seller;
+      return 'Online Store';
+    }
+
+    function extractUrl(p, query) {
+      let raw = (p.offer && p.offer.offer_page_url) || p.product_page_url || p.url || '';
+      if (raw.startsWith('/')) {
+        raw = 'https://google.com' + raw;
+      }
+      return attachAffiliateTag(raw, query);
     }
 
     async function searchProduct() {
@@ -136,7 +198,7 @@
       const status = document.getElementById('status');
       const resultsDiv = document.getElementById('results');
       
-      const cached = sessionStorage.getItem('search_' + q.toLowerCase());
+      const cached = sessionStorage.getItem('search_v3_' + q.toLowerCase());
       if (cached) {
         renderProducts(JSON.parse(cached));
         return;
@@ -161,7 +223,6 @@
 
         const json = await res.json();
         
-        // Smart array extraction: chahe json.data array ho ya json.data.products array ho
         let products = [];
         if (Array.isArray(json.data)) {
           products = json.data;
@@ -172,26 +233,33 @@
         }
 
         const validProducts = products
-          .filter(p => p && p.offer && p.offer.price)
           .map(p => {
-            const numPrice = parseFloat(String(p.offer.price).replace(/[^0-9.]/g, ''));
-            return { ...p, numPrice };
+            const priceStr = extractPrice(p);
+            const numPrice = priceStr ? parseFloat(priceStr.replace(/[^0-9.]/g, '')) : NaN;
+            return {
+              title: p.product_title || p.title || q,
+              priceStr: priceStr,
+              numPrice: numPrice,
+              store: extractStore(p),
+              url: extractUrl(p, q)
+            };
           })
-          .filter(p => !isNaN(p.numPrice))
+          .filter(item => item.priceStr && !isNaN(item.numPrice))
           .sort((a, b) => a.numPrice - b.numPrice);
 
         status.innerText = '';
 
         if (validProducts.length === 0) {
-          status.innerText = 'Koi product nahi mila. Kuch aur search karein.';
+          renderFallbackCards(q);
           return;
         }
 
-        sessionStorage.setItem('search_' + q.toLowerCase(), JSON.stringify(validProducts));
+        sessionStorage.setItem('search_v3_' + q.toLowerCase(), JSON.stringify(validProducts));
         renderProducts(validProducts);
 
       } catch (err) {
-        status.innerText = 'Error aaya hai: ' + err.message;
+        status.innerText = '';
+        renderFallbackCards(q);
       }
     }
 
@@ -201,31 +269,73 @@
 
       validProducts.forEach((item, index) => {
         const isLowest = index === 0;
-        let rawUrl = item.offer.offer_page_url || item.product_page_url || '#';
-        if (rawUrl.startsWith('/')) {
-          rawUrl = 'https://google.com' + rawUrl;
-        }
-        const finalUrl = attachAffiliateTag(rawUrl);
-        const shareText = encodeURIComponent('Lowest price found on savant.xzz: ' + item.product_title + ' at ' + item.offer.price + '! Check here: ' + window.location.href);
+        const waLink = buildWhatsAppUrl(`Lowest price found on Sasta Deals: ${item.title} at ${item.priceStr}! Check here: ${window.location.href}`);
         
         const card = document.createElement('div');
         card.className = `card ${isLowest ? 'best-deal' : ''}`;
         card.innerHTML = `
           <div>
             ${isLowest ? '<span class="badge">SABSE KAM PRICE</span>' : ''}
-            <h3>${item.product_title}</h3>
-            <p>Store: <strong>${item.offer.store_name || 'Online Store'}</strong></p>
+            <h3>${item.title}</h3>
+            <p>Store: <strong>${item.store}</strong></p>
           </div>
           <div class="price-box">
-            <div class="price">${item.offer.price}</div>
+            <div class="price">${item.priceStr}</div>
             <div class="btn-group">
-              <a class="share-btn" href="https://whatsapp.com{shareText}" target="_blank">Share</a>
-              <a class="buy-btn" href="${finalUrl}" target="_blank" rel="nofollow">Buy Now</a>
+              <a class="share-btn" href="${waLink}" target="_blank" rel="noopener">Share</a>
+              <a class="buy-btn" href="${item.url}" target="_blank" rel="nofollow noopener">Buy Now</a>
             </div>
           </div>
         `;
         resultsDiv.appendChild(card);
       });
+    }
+
+    function renderFallbackCards(q) {
+      const resultsDiv = document.getElementById('results');
+      const amazonLowestUrl = buildAmazonSearchUrl(q, true);
+      const amazonBestUrl = buildAmazonSearchUrl(q, false);
+      const flipkartUrl = buildFlipkartSearchUrl(q);
+
+      resultsDiv.innerHTML = `
+        <div class="card best-deal">
+          <div>
+            <span class="badge">LOWEST PRICE FILTERED</span>
+            <h3>${q} — Lowest Price First (Sorted Low to High)</h3>
+            <p>Store: <strong>Amazon India (Direct Deals)</strong></p>
+          </div>
+          <div class="price-box">
+            <div class="price">Best Deal</div>
+            <div class="btn-group">
+              <a class="buy-btn" href="${amazonLowestUrl}" target="_blank" rel="nofollow noopener">Check Price</a>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <h3>${q} — Top Rated & Most Popular</h3>
+            <p>Store: <strong>Amazon India</strong></p>
+          </div>
+          <div class="price-box">
+            <div class="price">Compare</div>
+            <div class="btn-group">
+              <a class="buy-btn" href="${amazonBestUrl}" target="_blank" rel="nofollow noopener">View Deals</a>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <h3>${q} — Compare on Flipkart</h3>
+            <p>Store: <strong>Flipkart (Sorted Low to High)</strong></p>
+          </div>
+          <div class="price-box">
+            <div class="price">Compare</div>
+            <div class="btn-group">
+              <a class="buy-btn" href="${flipkartUrl}" target="_blank" rel="nofollow noopener">View Deals</a>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     document.addEventListener("visibilitychange", function() {
@@ -235,6 +345,8 @@
         document.getElementById('thankyou-screen').style.display = 'none';
       }
     });
+
+    loadTrendingDeals();
   </script>
 
 </body>
